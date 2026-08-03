@@ -28,3 +28,16 @@ Two open problems need answers before this is worth building:
 
 - [haos-ovos-addons](https://github.com/andlo/haos-ovos-addons) — HAOS Supervisor add-ons, build first
 - [ovos-skill-browser](https://github.com/andlo/ovos-skill-browser) — web-based skill store, build second
+
+## About
+
+Part of the **HA-OVOS** project: making it easy for a Home Assistant OS user to discover and
+use OpenVoiceOS, through interfaces that feel native to HAOS. This repo is deliberately deferred
+— see [haos-ovos-addons](https://github.com/andlo/haos-ovos-addons) for the actual Supervisor
+add-ons and the project's `DEVELOPER.md`, which explains why.
+
+## License
+
+![license](https://img.shields.io/badge/license-Apache--2.0-blue)
+
+Licensed under the [Apache License 2.0](LICENSE), matching OpenVoiceOS's own project license.
