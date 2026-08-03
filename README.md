@@ -3,7 +3,7 @@
 ![status](https://img.shields.io/badge/status-work%20in%20progress-orange)
 ![status](https://img.shields.io/badge/status-deferred-lightgrey)
 
-<img src="icon.svg" width="96" height="96" alt="haos-ovos-skills icon">
+<img src="logo.png" width="96" height="96" alt="OpenVoiceOS logo">
 
 > 🚧 **Work in progress — deliberately deferred.** Nothing here is built yet, and it may not
 > be built at all depending on what we learn from `haos-ovos-addons` and `ovos-skill-browser`.
@@ -41,3 +41,5 @@ add-ons and the project's `DEVELOPER.md`, which explains why.
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 Licensed under the [Apache License 2.0](LICENSE), matching OpenVoiceOS's own project license.
+
+The OpenVoiceOS logo is used with attribution to the [OpenVoiceOS project](https://openvoiceos.org); this project is not officially affiliated with or endorsed by OpenVoiceOS.
