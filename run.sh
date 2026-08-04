@@ -13,7 +13,7 @@ mkdir -p "${CONF_DIR}"
 [ -f "${CONF_FILE}" ] || echo '{}' > "${CONF_FILE}"
 
 jq --argjson allow "$([ "${ALLOW_PIP}" = "true" ] && echo true || echo false)" \
-  '. + {skills: ((.skills // {}) + {installer: (((.skills // {}).installer // {}) + {allow_pip: $allow})})}' \
+  '. + {skills: ((.skills // {}) + {installer: (((.skills // {}).installer // {}) + {allow_pip: $allow, break_system_packages: true})})}' \
   "${CONF_FILE}" > "${CONF_FILE}.tmp" && mv "${CONF_FILE}.tmp" "${CONF_FILE}"
 
 bashio::log.info "Starting internal ovos-messagebus"

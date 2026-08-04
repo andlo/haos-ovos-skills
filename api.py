@@ -19,9 +19,15 @@ from pydantic import BaseModel
 from ovos_bus_client import MessageBusClient, Message
 
 CATALOG_URL = "https://openvoiceos.github.io/OVOS-skills-store/skills.json"
-BUS_TIMEOUT = 30  # pip installs can genuinely take a while
+BUS_TIMEOUT = 300  # generous — this now runs in a background thread, not
+                    # blocking any HTTP client, so a slow git clone + pip
+                    # resolve is fine. A synchronous "block until pip
+                    # finishes" design would be a poor fit for eventually
+                    # being called from a HA config flow anyway — those
+                    # expect quick responses, not multi-minute waits.
 
 bus: MessageBusClient | None = None
+jobs: dict[str, dict] = {}  # key: url (install) or skill_id (uninstall)
 
 
 @asynccontextmanager
@@ -113,21 +119,37 @@ def list_installed_skills():
     return {"skills": skills}
 
 
+def _run_job(job_key: str, msg_type: str, data: dict, ok_type: str, fail_type: str):
+    result = emit_and_wait_either(msg_type, data, ok_type, fail_type, timeout=BUS_TIMEOUT)
+    if result is None:
+        jobs[job_key] = {"status": "failed", "error": "No reply from SkillsStore (timeout)"}
+    elif result["ok"]:
+        jobs[job_key] = {"status": "complete"}
+    else:
+        jobs[job_key] = {"status": "failed", "error": result["data"].get("error", "unknown error")}
+
+
 @app.post("/skills/install")
 def install_skill(req: InstallRequest):
     if bus is None or not bus.connected_event.is_set():
         raise HTTPException(status_code=503, detail="Not connected to internal bus")
 
-    result = emit_and_wait_either(
-        "ovos.skills.install", {"url": req.url},
-        "ovos.skills.install.complete", "ovos.skills.install.failed",
-        timeout=BUS_TIMEOUT,
-    )
-    if result is None:
-        raise HTTPException(status_code=504, detail="No reply from SkillsStore (timeout)")
-    if result["ok"]:
-        return {"status": "complete"}
-    raise HTTPException(status_code=500, detail=result["data"].get("error", "install failed"))
+    jobs[req.url] = {"status": "pending"}
+    threading.Thread(
+        target=_run_job,
+        args=(req.url, "ovos.skills.install", {"url": req.url},
+              "ovos.skills.install.complete", "ovos.skills.install.failed"),
+        daemon=True,
+    ).start()
+    return {"status": "pending", "poll": f"/skills/install/status?key={req.url}"}
+
+
+@app.get("/skills/install/status")
+def install_status(key: str):
+    job = jobs.get(key)
+    if job is None:
+        raise HTTPException(status_code=404, detail="No such job")
+    return job
 
 
 @app.delete("/skills/{skill_id}")
@@ -135,16 +157,14 @@ def uninstall_skill(skill_id: str):
     if bus is None or not bus.connected_event.is_set():
         raise HTTPException(status_code=503, detail="Not connected to internal bus")
 
-    result = emit_and_wait_either(
-        "ovos.skills.uninstall", {"skill": skill_id},
-        "ovos.skills.uninstall.complete", "ovos.skills.uninstall.failed",
-        timeout=BUS_TIMEOUT,
-    )
-    if result is None:
-        raise HTTPException(status_code=504, detail="No reply from SkillsStore (timeout)")
-    if result["ok"]:
-        return {"status": "complete"}
-    raise HTTPException(status_code=500, detail=result["data"].get("error", "uninstall failed"))
+    jobs[skill_id] = {"status": "pending"}
+    threading.Thread(
+        target=_run_job,
+        args=(skill_id, "ovos.skills.uninstall", {"skill": skill_id},
+              "ovos.skills.uninstall.complete", "ovos.skills.uninstall.failed"),
+        daemon=True,
+    ).start()
+    return {"status": "pending", "poll": f"/skills/install/status?key={skill_id}"}
 
 
 if __name__ == "__main__":
