@@ -1,41 +1,44 @@
 # haos-ovos-skills
 
 ![status](https://img.shields.io/badge/status-work%20in%20progress-orange)
-![status](https://img.shields.io/badge/status-deferred-lightgrey)
 
 <img src="logo.png" width="96" height="96" alt="OpenVoiceOS logo">
 
-> 🚧 **Work in progress — deliberately deferred.** Nothing here is built yet, and it may not
-> be built at all depending on what we learn from `haos-ovos-addons` and `ovos-skill-browser`.
-> Do not expect anything usable in this repo yet.
+> 🚧 **Work in progress — un-deferred with a narrower scope.** Was deferred pending two open
+> questions; one no longer blocks this repo (see below), the other is a real trade-off we're
+> now deliberately accepting rather than solving. Nothing here is built yet.
 
-A future HAOS Supervisor add-on that would run OVOS skills directly inside a single container,
-using `ovos-core` + `ovos_skill_manager` (OSM) sharing one Python environment — unlike
-`ovos-docker`'s model of one container per skill.
+A HAOS Supervisor add-on that installs/lists/removes OVOS skills via a small HTTP API, backed
+by `ovos_skill_manager` (OSM) inside a single shared Python environment. Called by
+[ha-ovos-integration](https://github.com/andlo/ha-ovos-integration), which manages skills as
+config subentries — install/remove from HA's own UI, settings for each skill generated from
+its `settingsmeta.json`, all in the same place as everything else in HA.
 
-## Why this is deferred, not just "later"
+## What changed from the original deferral
 
-Two open problems need answers before this is worth building:
-
-1. **Dependency conflicts.** Multiple skills installed into the same Python environment can
-   require incompatible versions of the same library. `ovos-docker` runs each skill in its own
-   container specifically to avoid this. A single-container add-on reintroduces the problem.
-2. **No established plug into Assist.** STT/TTS have Wyoming, persona has the Ollama API — both
-   already built by OVOS to talk to Assist. Full skills run over OVOS's own messagebus/HiveMind
-   instead, which has no equivalent "socket" into HA's UI yet.
+1. **Dependency conflicts — still real, now accepted.** Multiple skills sharing one Python
+   environment can require incompatible library versions. `ovos-docker`'s one-container-per-skill
+   model avoids this; this repo reintroduces the risk deliberately, because it's what makes "one
+   simple API the integration can call" possible without Docker orchestration from HA Core
+   (which isn't architecturally available to it — see `ha-ovos-integration`'s `DEVELOPER.md`).
+2. **No plug into Assist — doesn't block this, but doesn't go away either.** This repo makes
+   skills *installable and configurable* — it does **not** make them respond to voice queries.
+   Skills run over OVOS's messagebus/HiveMind to actually do anything, which still has no
+   established bridge into Assist. Installing a skill here won't make it trigger from a
+   satellite; that's a separate, still-unsolved piece.
 
 ## Related repos
-- [ha-ovos-integration](https://github.com/andlo/ha-ovos-integration) — HA integration for shared config & per-skill settings
+- [ha-ovos-integration](https://github.com/andlo/ha-ovos-integration) — manages skills as subentries, calls this repo's API
 
 - [haos-ovos-addons](https://github.com/andlo/haos-ovos-addons) — HAOS Supervisor add-ons, build first
-- [ovos-skill-browser](https://github.com/andlo/ovos-skill-browser) — web-based skill store, build second
 
 ## About
 
 Part of the **HA-OVOS** project: making it easy for a Home Assistant OS user to discover and
-use OpenVoiceOS, through interfaces that feel native to HAOS. This repo is deliberately deferred
-— see [haos-ovos-addons](https://github.com/andlo/haos-ovos-addons) for the actual Supervisor
-add-ons and the project's `DEVELOPER.md`, which explains why.
+use OpenVoiceOS, through interfaces that feel native to HAOS. See
+[haos-ovos-addons](https://github.com/andlo/haos-ovos-addons) for the Supervisor add-ons that
+plug into Assist, and [ha-ovos-integration](https://github.com/andlo/ha-ovos-integration) for
+the HA integration this repo's API serves.
 
 ## License
 
