@@ -25,6 +25,7 @@ Two open problems need answers before this is worth building:
    instead, which has no equivalent "socket" into HA's UI yet.
 
 ## Related repos
+- [ha-ovos-integration](https://github.com/andlo/ha-ovos-integration) — HA integration for shared config & per-skill settings
 
 - [haos-ovos-addons](https://github.com/andlo/haos-ovos-addons) — HAOS Supervisor add-ons, build first
 - [ovos-skill-browser](https://github.com/andlo/ovos-skill-browser) — web-based skill store, build second
