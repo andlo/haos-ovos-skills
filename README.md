@@ -1,12 +1,15 @@
 # haos-ovos-skills
 
-![status](https://img.shields.io/badge/status-work%20in%20progress-orange)
+![status](https://img.shields.io/badge/status-archived-lightgrey)
 
 <img src="logo.png" width="96" height="96" alt="OpenVoiceOS logo">
 
-> 🚧 **Work in progress — un-deferred with a narrower scope.** Was deferred pending two open
-> questions; one no longer blocks this repo (see below), the other is a real trade-off we're
-> now deliberately accepting rather than solving. Nothing here is built yet.
+> ⚰️ **Archived — consolidated into
+> [haos-ovos-addons](https://github.com/andlo/haos-ovos-addons/tree/master/ovos-skills)**
+> as a fifth add-on (`ovos-skills`), matching that repo's existing multi-add-on pattern
+> instead of living as its own repo. All the actual working code (config.yaml, Dockerfile,
+> run.sh, api.py, DOCS.md) and the real hardware-discovered fixes now live there — this repo
+> is kept only for history.
 
 A HAOS Supervisor add-on that installs/lists/removes OVOS skills via a small HTTP API, backed
 by `ovos_skill_manager` (OSM) inside a single shared Python environment. Called by
